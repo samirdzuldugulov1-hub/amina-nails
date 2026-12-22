@@ -177,7 +177,7 @@ show();
 <script>
 (function(){
 var D='1,5–2,5 часа',SERVICES=[{id:'ext',name:'Наращивание ногтей',price:'2200 ₽',dur:D,note:'Маникюр входит в стоимость'},{id:'gel',name:'Коррекция-укрепление гелем',price:'2000 ₽',dur:D,note:'Маникюр входит в стоимость'},{id:'mani',name:'Маникюр комбинированный',price:'800 ₽',dur:D,note:'Аппарат и ножницы'},{id:'pedi',name:'Педикюр с покрытием гель-лаком',price:'2000 ₽',dur:D,note:''},{id:'rem',name:'Снятие любого покрытия',price:'от 300 ₽',dur:D,note:'Цена зависит от длины ногтей'}];
-var ENDPOINT='';var KEY='homka-bookings',storeOk=true,list=[],raw=null;
+var KEY='homka-bookings',storeOk=true,list=[],raw=null;
 try{raw=localStorage.getItem(KEY);}catch(e){storeOk=false;}
 try{list=JSON.parse(raw||'[]');if(!Array.isArray(list))list=[];}catch(e){list=[];}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){storeOk=false;}}
@@ -207,7 +207,7 @@ function renderDone(){
   if(b.sent){
     wiz.innerHTML='<div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div><h3>Заявка принята</h3>'+bk(b,false)+'<p>Мы получили вашу заявку и свяжемся с вами, чтобы подтвердить время.</p>'+again;
   }else{
-    wiz.innerHTML='<div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div><h3>Остался один шаг</h3>'+bk(b,false)+'<p>Отправьте заявку сообщением, чтобы она дошла до мастера:</p><div class="actions"><a class="btn tg" href="https://t.me/Amina_beauty30?text='+m+'" target="_blank" rel="noopener">Отправить в Telegram</a><a class="btn wa" href="https://wa.me/79270750509?text='+m+'" target="_blank" rel="noopener">Отправить в WhatsApp</a><a class="btn alt" href="tel:+79270750509">Позвонить</a></div>'+again;
+    wiz.innerHTML='<div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div><h3>Заявка пока не отправлена</h3>'+bk(b,false)+'<p>Не удалось отправить её автоматически. Отправьте сообщением, чтобы заявка дошла до мастера:</p><div class="actions"><a class="btn tg" href="https://t.me/Amina_beauty30?text='+m+'" target="_blank" rel="noopener">Отправить в Telegram</a><a class="btn wa" href="https://wa.me/79270750509?text='+m+'" target="_blank" rel="noopener">Отправить в WhatsApp</a><a class="btn alt" href="tel:+79270750509">Позвонить</a></div>'+again;
   }
 }
 function renderList(){
@@ -226,12 +226,11 @@ function check(){
   return '';
 }
 function send(b){
-  if(!ENDPOINT){b.sent=false;sending=false;list.unshift(b);save();done=b;render();renderList();jump();return;}
   var fin=function(ok){b.sent=ok;sending=false;list.unshift(b);save();done=b;render();renderList();jump();};
   try{
     var ctrl=('AbortController' in window)?new AbortController():null;
     var to=setTimeout(function(){if(ctrl)ctrl.abort();},15000);
-    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl?ctrl.signal:undefined,
+    fetch('https://dark-fog-77d8amina-nails-requests.samirdzuldugulov1.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl?ctrl.signal:undefined,
       body:JSON.stringify({service:b.name_s,price:b.price,date:b.date,time:b.time,name:b.name,phone:b.phone,via:b.via,hp:''})})
     .then(function(r){return r.json();})
     .then(function(j){clearTimeout(to);fin(!!(j&&j.ok));})
