@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Отправка заявки студии</title></head><body>
+<script>
+(function(){
+  'use strict';
+  var site='https://amina-nails.vercel.app';
+  if(location.origin!=='https://samirdzuldugulov1-hub.github.io'||parent===window)return;
+  function reply(code){parent.postMessage({type:'amina-result',code:code},site);}
+  function receive(event){
+    if(event.source!==parent||event.origin!==site||!event.data||event.data.type!=='amina-booking')return;
+    window.removeEventListener('message',receive);
+    var body=event.data.body;
+    if(typeof body!=='string'||body.length>8192){reply('REJECTED');return;}
+    fetch('https://dark-fog-77d8amina-nails-requests.samirdzuldugulov1.workers.dev',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:body,redirect:'error',credentials:'omit'
+    }).then(function(response){
+      if(!response.ok){reply('HTTP '+response.status);return;}
+      return response.json().then(function(data){reply(data&&data.ok===true?'OK':'REJECTED');},function(){reply('FORMAT');});
+    }).catch(function(){reply('NETWORK');});
+  }
+  window.addEventListener('message',receive);
+  parent.postMessage({type:'amina-ready'},site);
+})();
+</script></body></html>
