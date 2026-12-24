@@ -1082,10 +1082,11 @@ function check(){
   return '';
 }
 function send(b){
-  var completed=false, timer, controller;
+  var completed=false, timer, controller, cleanup;
   function finish(ok,code){
     if(completed)return;
     completed=true;
+    if(cleanup)cleanup();
     clearTimeout(timer);
     b.sent=ok;
     if(!ok)b.reason=code;
@@ -1104,7 +1105,33 @@ function send(b){
     var opts={method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({service:b.name_s,price:b.price,date:b.date,time:b.time,name:b.name,phone:b.phone,via:b.via,hp:''})};
     if(controller)opts.signal=controller.signal;
-    var endpoint=location.hostname==='amina-nails.vercel.app'?'/api/booking':'https://dark-fog-77d8amina-nails-requests.samirdzuldugulov1.workers.dev';
+    if(location.hostname==='amina-nails.vercel.app'){
+      var pages='https://samirdzuldugulov1-hub.github.io';
+      var frame=document.createElement('iframe'),posted=false;
+      frame.hidden=true;
+      frame.title='Отправка заявки';
+      frame.setAttribute('aria-hidden','true');
+      function onBookingMessage(event){
+        if(completed||event.origin!==pages||event.source!==frame.contentWindow||!event.data)return;
+        if(!posted&&event.data.type==='amina-ready'){
+          posted=true;
+          frame.contentWindow.postMessage({type:'amina-booking',body:opts.body},pages);
+        }else if(posted&&event.data.type==='amina-result'){
+          var code=event.data.code;
+          finish(code==='OK',code==='OK'?'':code||'NETWORK');
+        }
+      }
+      cleanup=function(){
+        window.removeEventListener('message',onBookingMessage);
+        frame.remove();
+      };
+      window.addEventListener('message',onBookingMessage);
+      frame.onerror=function(){finish(false,'NETWORK');};
+      frame.src=pages+'/amina-nails/booking-frame.html?v=33f8aa9';
+      document.body.appendChild(frame);
+      return;
+    }
+    var endpoint='https://dark-fog-77d8amina-nails-requests.samirdzuldugulov1.workers.dev';
     fetch(endpoint,opts).then(function(response){
       if(completed)return;
       if(response.ok===false){finish(false,'HTTP '+response.status);return;}
