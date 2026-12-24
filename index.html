@@ -1104,7 +1104,8 @@ function send(b){
     var opts={method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({service:b.name_s,price:b.price,date:b.date,time:b.time,name:b.name,phone:b.phone,via:b.via,hp:''})};
     if(controller)opts.signal=controller.signal;
-    fetch('https://dark-fog-77d8amina-nails-requests.samirdzuldugulov1.workers.dev',opts).then(function(response){
+    var endpoint=location.hostname==='amina-nails.vercel.app'?'/api/booking':'https://dark-fog-77d8amina-nails-requests.samirdzuldugulov1.workers.dev';
+    fetch(endpoint,opts).then(function(response){
       if(completed)return;
       if(response.ok===false){finish(false,'HTTP '+response.status);return;}
       return response.json().then(function(data){
